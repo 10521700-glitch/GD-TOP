@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GD Ranking — Hyper Motion Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#070709;
+--card:rgba(18,18,20,0.7);
+--card-hover:rgba(24,24,27,0.9);
+--border:rgba(255,255,255,0.08);
+--border-hover:rgba(255,255,255,0.16);
+--text:#FAFAFA;
+--muted:#9F9FA9;
+--muted2:#52525B;
+}
+body{background:var(--bg);color:var(--text);font-family:'Geist',sans-serif;min-height:100vh;overflow-x:hidden;position:relative}
+.aurora{position:fixed;inset:-50%;z-index:-1;background:radial-gradient(60% 60% at 20% 10%, rgba(120,80,255,0.18) 0%, transparent 60%),radial-gradient(50% 50% at 85% 15%, rgba(255,90,90,0.14) 0%, transparent 60%),radial-gradient(55% 55% at 50% 100%, rgba(80,180,255,0.12) 0%, transparent 60%),radial-gradient(40% 40% at 90% 90%, rgba(255,200,80,0.08) 0%, transparent 60%);filter:blur(40px);animation:auroraMove 18s ease-in-out infinite alternate}
+@keyframes auroraMove{0%{transform:translate(0%,0%) scale(1) rotate(0deg)}100%{transform:translate(-4%,3%) scale(1.05) rotate(1deg)}}
+.header{position:sticky;top:0;z-index:20;background:rgba(7,7,9,0.6);backdrop-filter:blur(40px) saturate(180%);border-bottom:1px solid var(--border)}
+.container{max-width:1040px;margin:0 auto;padding:0 24px}
+.header-inner{padding:32px 0 22px}
+.top-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(12px);font-size:10.5px;letter-spacing:0.1em;font-weight:600;color:var(--muted);text-transform:uppercase}
+.dot{width:6px;height:6px;border-radius:50%;background:#30FF85;box-shadow:0 0 12px #30FF85,0 0 20px #30FF85;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.1);opacity:0.8}}
+h1{font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-0.06em;line-height:0.86}
+h1 .line{display:block;overflow:hidden}
+h1 .line span{display:block;transform:translateY(110%);animation:reveal 1s cubic-bezier(0.16,1,0.3,1) forwards}
+h1 .line:nth-child(2) span{animation-delay:0.1s}
+@keyframes reveal{to{transform:translateY(0)}}
+h1 .gradient{background:linear-gradient(100deg,#FFFFFF 20%,#A1A1AA 60%,#71717A 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{margin-top:16px;font-size:14.5px;line-height:1.6;color:var(--muted);max-width:560px;opacity:0;animation:fadeUp 0.8s 0.4s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.controls{display:flex;gap:12px;margin-top:26px;opacity:0;animation:fadeUp 0.8s 0.6s forwards}
+.search{flex:1;min-width:240px;position:relative}
+.search input{width:100%;padding:14px 16px 14px 44px;border-radius:16px;background:rgba(18,18,20,0.8);border:1px solid var(--border);color:var(--text);font-size:14px;outline:none;backdrop-filter:blur(20px);transition:all 0.4s}
+.search input:focus{background:rgba(24,24,27,0.9);border-color:var(--border-hover);transform:translateY(-1px);box-shadow:0 12px 32px rgba(0,0,0,0.4)}
+.search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted2)}
+.filters{display:flex;gap:8px;overflow:auto}
+.filters button{padding:12px 20px;border-radius:16px;background:rgba(18,18,20,0.8);border:1px solid var(--border);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;backdrop-filter:blur(20px);transition:all 0.35s}
+.filters button:hover{transform:translateY(-1px);border-color:var(--border-hover);color:var(--text)}
+.filters button.active{background:#FAFAFA;color:#070709;border-color:#FAFAFA}
+.table-wrap{margin-top:36px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));padding:1px;opacity:0;transform:translateY(24px);animation:slideUp 0.9s 0.7s forwards}
+@keyframes slideUp{to{opacity:1;transform:translateY(0)}}
+.table-inner{border-radius:23px;background:rgba(11,11,13,0.85);backdrop-filter:blur(40px);overflow:hidden}
+.table-head{display:grid;grid-template-columns:88px 1fr 140px;gap:16px;padding:18px 26px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border);font-size:10px;letter-spacing:0.14em;font-weight:700;color:var(--muted2);text-transform:uppercase}
+.row{display:grid;grid-template-columns:88px 1fr 140px;gap:16px;padding:17px 26px;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center;position:relative;transition:all 0.4s;opacity:0;transform:translateY(8px);animation:rowIn 0.6s forwards}
+@keyframes rowIn{to{opacity:1;transform:translateY(0)}}
+.row:hover{background:rgba(255,255,255,0.03);transform:translateX(2px)}
+.row.top-1{background:linear-gradient(90deg,rgba(255,215,0,0.1),transparent 60%)}
+.row.top-2{background:linear-gradient(90deg,rgba(192,192,192,0.08),transparent 60%)}
+.row.top-3{background:linear-gradient(90deg,rgba(205,127,50,0.08),transparent 60%)}
+.rank-badge{width:46px;height:32px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-family:'Geist Mono';font-size:13px;font-weight:600;transition:all 0.4s}
+.row:hover .rank-badge{transform:scale(1.08)}
+.rank-1 .rank-badge{background:linear-gradient(135deg,#FFD60A,#FFB700);color:#000;border-color:#FFD60A;box-shadow:0 0 24px rgba(255,214,10,0.35)}
+.rank-2 .rank-badge{background:linear-gradient(135deg,#F5F5F5,#B8B8B8);color:#000}
+.rank-3 .rank-badge{background:linear-gradient(135deg,#FFB26A,#CD7F32);color:#000}
+.player{display:flex;align-items:center;gap:14px;min-width:0}
+.avatar{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02)),linear-gradient(135deg,#1E1E22,#2A2A30);border:1px solid var(--border);display:grid;place-items:center;font-weight:800;font-size:15px;transition:all 0.45s}
+.row:hover .avatar{transform:scale(1.1) rotate(-4deg)}
+.p-name-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.p-name{font-weight:650;font-size:14.5px;letter-spacing:-0.015em}
+.p-clan{font-family:'Geist Mono';font-size:11px;color:var(--muted);margin-top:2px}
+/* NEW BADGE FOR IspyHui */
+.review-badge{
+display:inline-flex;align-items:center;gap:6px;
+padding:4px 9px;border-radius:999px;
+background:rgba(255,80,80,0.12);
+border:1px solid rgba(255,80,80,0.3);
+color:#FF6B6B;
+font-size:9.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+backdrop-filter:blur(8px);
+box-shadow:0 0 12px rgba(255,80,80,0.15);
+animation:reviewPulse 2s infinite;
+}
+.review-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:#FF3B30;box-shadow:0 0 8px #FF3B30}
+@keyframes reviewPulse{0%,100%{opacity:1}50%{opacity:0.8}}
+.points{text-align:right}
+.points-val{font-family:'Geist Mono';font-size:14px;font-weight:600}
+.points-label{font-size:10px;color:var(--muted2);letter-spacing:0.1em}
+.footer{padding:48px 0;text-align:center;font-size:11px;color:var(--muted2)}
+@media(max-width:680px){.table-head,.row{grid-template-columns:68px 1fr 88px;padding:14px 18px}.controls{flex-direction:column}h1{font-size:36px}}
+
+/* Refinements: smoother surfaces, stronger focus states, and responsive layout */
+html{scroll-behavior:smooth}
+::selection{background:rgba(160,140,255,.32);color:#fff}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid rgba(190,175,255,.9);outline-offset:3px}
+.header{background:rgba(7,7,9,.76)}
+.container{width:100%}
+.header-inner{padding-top:28px}
+.pill{line-height:1.2}
+.controls{align-items:stretch}
+.search input{min-height:48px}
+.filters button{min-height:46px}
+.filters button:active{transform:scale(.98)}
+.table-wrap{box-shadow:0 24px 80px rgba(0,0,0,.22)}
+.table-inner{border:1px solid rgba(255,255,255,.045)}
+.table-head{position:sticky;top:0;z-index:2;backdrop-filter:blur(18px)}
+.row{min-height:76px}
+.row:last-child{border-bottom:0}
+.row:focus-within{background:rgba(255,255,255,.035)}
+.avatar{flex:0 0 42px}
+.p-name{overflow-wrap:anywhere}
+.points-val{font-variant-numeric:tabular-nums}
+.empty-state{padding:42px 20px;text-align:center;color:var(--muted);font-size:14px}
+.empty-state strong{display:block;color:var(--text);font-size:16px;margin-bottom:7px}
+.footer{line-height:1.7}
+@media(max-width:680px){
+  .container{padding:0 14px}
+  .header-inner{padding:24px 0 18px}
+  .top-bar{margin-bottom:20px}
+  .pill{font-size:9px;padding:7px 10px}
+  h1{font-size:clamp(32px,9vw,42px);line-height:.95;letter-spacing:-.055em}
+  .subtitle{font-size:13px;margin-top:14px}
+  .controls{gap:10px;margin-top:20px}
+  .search{min-width:0;width:100%}
+  .filters{padding:1px 1px 5px}
+  .filters button{padding:11px 15px;font-size:12px}
+  .table-wrap{margin-top:22px;border-radius:18px}
+  .table-inner{border-radius:17px}
+  .table-head,.row{grid-template-columns:54px minmax(0,1fr) 76px;gap:10px;padding:12px 11px}
+  .table-head{font-size:9px;letter-spacing:.09em}
+  .row{min-height:68px}
+  .rank-badge{width:42px;height:30px;border-radius:9px;font-size:12px}
+  .player{gap:9px}
+  .avatar{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:13px}
+  .p-name-wrap{gap:6px}
+  .p-name{font-size:12.5px}
+  .p-clan{font-size:10px}
+  .review-badge{font-size:8px;padding:3px 6px;letter-spacing:.03em}
+  .points-val{font-size:11px}
+  .points-label{font-size:9px}
+  .footer{padding:32px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* PREMIUM PASS — presentation only; ranking records stay untouched */
+:root{--accent:#a995ff;--accent-rgb:169,149,255;--surface:rgba(17,17,22,.78);--line:rgba(255,255,255,.085)}
+body{background:#08080b;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:54px 54px}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% -15%,rgba(var(--accent-rgb),.12),transparent 55%)}
+.aurora{opacity:.75;filter:blur(64px);inset:-35%;}
+.header{background:rgba(8,8,11,.78);border-bottom:1px solid rgba(255,255,255,.07)}
+.header-inner{padding:34px 0 26px}
+.top-bar .pill:first-child{color:#d4caff;border-color:rgba(var(--accent-rgb),.24);background:rgba(var(--accent-rgb),.075)}
+h1{font-size:clamp(40px,7.2vw,78px);line-height:.92;letter-spacing:-.075em}
+h1 .gradient{background:linear-gradient(105deg,#fff 5%,#d7d0ff 45%,#9b8aff 80%,#7c73ad 100%);-webkit-background-clip:text}
+.subtitle{max-width:610px;font-size:15px;color:#aaaab7}
+.hero-meta{display:flex;align-items:center;gap:28px;margin-top:30px;padding:18px 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(110deg,rgba(255,255,255,.045),rgba(255,255,255,.012));backdrop-filter:blur(20px);width:fit-content;max-width:100%;animation:fadeUp .8s .7s both}
+.meta-stat{display:flex;flex-direction:column;gap:5px;min-width:105px}.meta-label,.eyebrow{font-size:9px;font-weight:800;letter-spacing:.17em;color:#777784}.meta-stat strong{font-size:19px;letter-spacing:-.04em;font-weight:750}.meta-note{font-size:10px;color:#777784}.meta-divider{width:1px;height:35px;background:var(--line)}
+.controls{gap:10px}.search input{border-radius:13px;background:rgba(18,18,23,.82);border-color:rgba(255,255,255,.09);padding-left:46px}.search input:focus{border-color:rgba(var(--accent-rgb),.6);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.08),0 14px 35px #0005}.filters button{border-radius:12px;padding-inline:17px}.filters button.active{background:#eae5ff;color:#171321;border-color:#eae5ff;box-shadow:0 5px 20px rgba(var(--accent-rgb),.16)}
+.podium-section{padding-top:37px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:17px}.section-heading h2{font-size:25px;letter-spacing:-.055em;margin-top:6px}.heading-dot{color:var(--accent)}.section-caption{font:10px 'Geist Mono',monospace;color:#777784;letter-spacing:.1em;padding-bottom:4px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.podium-card{position:relative;min-width:0;overflow:hidden;border-radius:19px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018));padding:19px;transition:transform .3s,border-color .3s,background .3s;animation:fadeUp .65s both}.podium-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.2);background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))}.podium-card:before{content:"";position:absolute;width:160px;height:130px;right:-70px;top:-65px;background:var(--glow);filter:blur(35px);opacity:.18;pointer-events:none}.podium-card.first{--glow:#ffd60a;border-color:rgba(255,214,10,.25)}.podium-card.second{--glow:#e7e7f0}.podium-card.third{--glow:#ffad70}.podium-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.podium-place{font:11px 'Geist Mono',monospace;color:#a0a0ad}.podium-medal{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:rgba(255,255,255,.06);font-size:13px}.first .podium-medal{background:rgba(255,214,10,.13)}.podium-player{display:flex;align-items:center;gap:11px;min-width:0}.podium-avatar{display:grid;place-items:center;flex:0 0 42px;height:42px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:linear-gradient(145deg,#30303b,#15151b);font-size:16px;font-weight:800}.first .podium-avatar{border-color:rgba(255,214,10,.38);box-shadow:0 0 22px rgba(255,214,10,.08)}.podium-name{font-size:15px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.025em}.podium-clan{margin-top:4px;font:10px 'Geist Mono',monospace;color:#898995}.podium-score-row{display:flex;align-items:baseline;gap:7px;margin-top:20px}.podium-score{font:600 21px 'Geist Mono',monospace;letter-spacing:-.06em}.podium-unit{font-size:9px;color:#777784;letter-spacing:.13em}.podium-bar{height:3px;background:rgba(255,255,255,.07);border-radius:9px;margin-top:14px;overflow:hidden}.podium-bar span{display:block;height:100%;width:var(--bar);border-radius:9px;background:var(--glow);box-shadow:0 0 12px var(--glow)}
+.list-toolbar{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:38px 0 14px}.list-title{font-size:20px;font-weight:750;letter-spacing:-.045em;margin-top:5px}.results-count{font-size:11px;color:#858591;padding-bottom:3px;font-variant-numeric:tabular-nums}
+.table-wrap{margin-top:0;border-radius:20px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),rgba(255,255,255,.025) 42%,rgba(255,255,255,.06));box-shadow:0 28px 90px rgba(0,0,0,.24)}.table-inner{border-radius:19px;background:rgba(10,10,13,.92)}.table-head{background:rgba(255,255,255,.025);padding-top:16px;padding-bottom:16px}.row{transition:background .22s,border-color .22s;min-height:72px}.row:hover{background:rgba(var(--accent-rgb),.045);transform:none}.rank-badge{border-radius:10px;background:rgba(255,255,255,.035)}.row.top-1{background:linear-gradient(90deg,rgba(255,214,10,.065),transparent 65%)}.row.top-2{background:linear-gradient(90deg,rgba(220,220,235,.045),transparent 65%)}.row.top-3{background:linear-gradient(90deg,rgba(205,127,50,.055),transparent 65%)}.row.top-1:hover{background:linear-gradient(90deg,rgba(255,214,10,.1),rgba(255,255,255,.02))}.points-val{font-size:13px}.footer{padding:38px 0 48px}
+#body .row:nth-child(odd){background-color:rgba(255,255,255,.006)}#body .row:nth-child(odd):hover{background-color:rgba(var(--accent-rgb),.045)}
+@media(max-width:680px){.header-inner{padding-top:24px}.hero-meta{width:100%;gap:12px;justify-content:space-between;padding:14px 12px}.meta-stat{min-width:0;flex:1}.meta-stat strong{font-size:15px}.meta-label{font-size:8px;letter-spacing:.1em}.meta-note{font-size:9px}.meta-divider{height:30px}.podium-section{padding-top:27px}.section-heading h2{font-size:22px}.section-caption{font-size:8px}.podium{grid-template-columns:1fr;gap:9px}.podium-card{padding:15px}.podium-top{margin-bottom:13px}.podium-score-row{margin-top:13px}.podium-bar{margin-top:10px}.list-toolbar{margin-top:30px}.list-title{font-size:18px}.results-count{font-size:10px}.table-wrap{border-radius:16px}.table-inner{border-radius:15px}}
+@media(prefers-reduced-motion:reduce){.podium-card,.hero-meta{animation:none!important}}
+
+
+/* ULTIMATE PLUS — tools, player profiles, favorites, and personalization */
+.power-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;opacity:0;animation:fadeUp .7s .72s forwards}
+.sort-control,.accent-control{display:flex;align-items:center;gap:9px;font:800 9px 'Geist Mono',monospace;letter-spacing:.12em;color:#858592}
+.sort-control select{background:#141419;color:#efedf7;border:1px solid var(--line);border-radius:10px;padding:10px 30px 10px 12px;font:500 12px 'Geist',sans-serif;outline:none;cursor:pointer}
+.sort-control select:focus-visible,.tool-button:focus-visible,.swatch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.accent-control{gap:7px}.accent-control>span{margin-right:3px}
+.swatch{width:19px;height:19px;border-radius:50%;border:2px solid #09090c;box-shadow:0 0 0 1px #555;cursor:pointer;transition:transform .2s,box-shadow .2s;background:var(--swatch)}
+.swatch:hover{transform:scale(1.15)}.swatch.selected{box-shadow:0 0 0 2px var(--accent),0 0 13px rgba(var(--accent-rgb),.45)}
+.swatch[data-accent="violet"]{--swatch:#a995ff}.swatch[data-accent="cyan"]{--swatch:#63ddff}.swatch[data-accent="green"]{--swatch:#6ee7a4}.swatch[data-accent="rose"]{--swatch:#ff83ad}
+.tool-button,.dialog-actions button{border:1px solid var(--line);background:rgba(255,255,255,.045);color:#e9e7f2;border-radius:10px;padding:10px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.tool-button:hover,.dialog-actions button:hover{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.4);transform:translateY(-1px)}
+.row{cursor:pointer}.row:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.favorite-star{display:inline-grid;place-items:center;margin-left:7px;color:#f8d879;font-size:13px;vertical-align:1px}
+.player-dialog{position:fixed;inset:0;margin:auto;width:min(430px,calc(100% - 28px));padding:27px;border:1px solid rgba(var(--accent-rgb),.3);border-radius:24px;color:#f6f4ff;background:radial-gradient(ellipse at 50% 0%,rgba(var(--accent-rgb),.16),transparent 55%),#101015;box-shadow:0 30px 100px #000b;overflow:visible}
+.player-dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(8px)}
+.dialog-close{position:absolute;right:15px;top:12px;border:1px solid var(--line);border-radius:10px;width:32px;height:32px;background:#ffffff08;color:#fff;font-size:22px;cursor:pointer}
+.dialog-kicker{font:800 9px 'Geist Mono',monospace;letter-spacing:.2em;color:var(--accent);text-align:center}
+.dialog-avatar{display:grid;place-items:center;width:68px;height:68px;margin:19px auto 12px;border-radius:21px;border:1px solid rgba(var(--accent-rgb),.45);background:linear-gradient(135deg,rgba(var(--accent-rgb),.25),#1b1b23);font-size:25px;font-weight:800;box-shadow:0 0 34px rgba(var(--accent-rgb),.12)}
+.player-dialog h2{text-align:center;font-size:27px;letter-spacing:-.06em}.dialog-clan{text-align:center;color:#9292a1;font:11px 'Geist Mono',monospace;margin-top:5px}
+.dialog-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0 17px}.dialog-stats>div{padding:13px 8px;border:1px solid var(--line);border-radius:13px;background:#ffffff04;text-align:center;min-width:0}.dialog-stats span{display:block;color:#858592;font:800 8px 'Geist Mono',monospace;letter-spacing:.12em;margin-bottom:8px}.dialog-stats strong{font:600 14px 'Geist Mono',monospace;overflow-wrap:anywhere}
+.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dialog-actions button{padding:12px}.dialog-hint{text-align:center;color:#777784;font-size:10px;margin-top:17px;line-height:1.5}
+.back-top{position:fixed;right:22px;bottom:22px;width:43px;height:43px;border-radius:14px;border:1px solid rgba(var(--accent-rgb),.35);background:rgba(17,17,23,.86);backdrop-filter:blur(12px);color:#f7f4ff;font-size:20px;box-shadow:0 8px 28px #0006;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .25s;z-index:30}.back-top.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);padding:11px 16px;border-radius:12px;border:1px solid rgba(var(--accent-rgb),.3);background:#17171f;color:#f4f1ff;font-size:12px;box-shadow:0 12px 35px #0007;opacity:0;pointer-events:none;transition:all .25s;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:680px){.power-tools{align-items:stretch}.sort-control{justify-content:space-between;flex:1}.sort-control select{max-width:65%}.accent-control{padding:8px 0}.tool-button{width:100%}.player-dialog{padding:23px 18px}.back-top{right:13px;bottom:13px}}
+@media(prefers-reduced-motion:reduce){.power-tools{animation:none;opacity:1}.back-top,.toast,.swatch,.tool-button{transition:none}}
+
+
+
+/* ULTRA FLUID MOTION ENGINE — lightweight, GPU-friendly, respects reduced motion */
+:root{--mx:50vw;--my:30vh;--motion-glow:rgba(var(--accent-rgb),.14)}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{isolation:isolate}
+#motion-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.58}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(440px circle at var(--mx) var(--my),rgba(var(--accent-rgb),.105),transparent 68%);opacity:.9;transition:opacity .35s ease}
+.aurora{will-change:transform;animation:auroraDrift 28s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes auroraDrift{0%{transform:translate3d(-1%,0,0) scale(1) rotate(-1deg)}50%{transform:translate3d(2%,-1.5%,0) scale(1.035) rotate(.5deg)}100%{transform:translate3d(-2%,2%,0) scale(1.06) rotate(1.5deg)}}
+.header{transition:background .35s ease,border-color .35s ease}
+.top-bar .pill{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,background .35s}
+.top-bar .pill:hover{transform:translateY(-2px);border-color:rgba(var(--accent-rgb),.35)}
+.podium-card{transform:translate3d(0,0,0);backface-visibility:hidden;will-change:transform;transition:transform .55s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .4s,background .4s}
+.podium-card:hover{transform:translate3d(0,-7px,0) scale(1.012);box-shadow:0 22px 50px rgba(0,0,0,.2),0 0 34px rgba(var(--accent-rgb),.07)}
+.podium-card:after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(125deg,transparent 10%,rgba(255,255,255,.18) 35%,rgba(var(--accent-rgb),.24) 50%,transparent 72%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;pointer-events:none;transition:opacity .45s}
+.podium-card:hover:after{opacity:1}
+.podium-bar span{transform-origin:left center;animation:barBreathe 4.5s ease-in-out infinite alternate}
+@keyframes barBreathe{from{filter:brightness(.9);opacity:.82}to{filter:brightness(1.35);opacity:1}}
+.row{transform:translate3d(0,10px,0);backface-visibility:hidden;transition:background .28s ease,border-color .28s ease,box-shadow .3s ease;contain:layout style}
+.row:hover{box-shadow:inset 3px 0 rgba(var(--accent-rgb),.8),0 4px 22px rgba(0,0,0,.09)}
+.row:hover .rank-badge{box-shadow:0 0 0 4px rgba(var(--accent-rgb),.055);border-color:rgba(var(--accent-rgb),.3);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.row:hover .avatar{box-shadow:0 0 24px rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.38);transition:transform .42s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.row .p-name{transition:color .25s ease}
+.row:hover .p-name{color:#fff}
+.search input,.filters button,.tool-button,.dialog-actions button,.swatch{transition:transform .32s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s,color .32s}
+.search input:focus{transform:translate3d(0,-2px,0) scale(1.003)}
+.filters button:hover,.tool-button:hover,.dialog-actions button:hover{transform:translate3d(0,-2px,0)}
+.filters button:active,.tool-button:active,.dialog-actions button:active{transform:scale(.97);transition-duration:.1s}
+#body .row{animation:ultraRowIn .62s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(min(var(--i, 0), 22) * 16ms)}
+@keyframes ultraRowIn{0%{opacity:0;transform:translate3d(0,13px,0) scale(.995);filter:blur(3px)}65%{filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.hero-meta,.table-wrap,.controls,.power-tools{transform:translate3d(0,0,0)}
+.podium-card,.hero-meta,.table-wrap{animation-timing-function:cubic-bezier(.16,1,.3,1)}
+#player-dialog[open]{animation:dialogIn .32s cubic-bezier(.16,1,.3,1)}
+#player-dialog::backdrop{animation:backdropIn .28s ease both}
+@keyframes dialogIn{from{opacity:0;transform:translate3d(0,12px,0) scale(.97);filter:blur(4px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes backdropIn{from{background:rgba(0,0,0,0)}to{background:rgba(0,0,0,.68)}}
+#toast{transition:opacity .28s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+#back-top{transition:opacity .3s,transform .4s cubic-bezier(.16,1,.3,1),background .3s}
+#back-top.visible{animation:backTopPop .4s cubic-bezier(.16,1,.3,1)}
+@keyframes backTopPop{from{transform:translateY(12px) scale(.88)}to{transform:translateY(0) scale(1)}}
+@media(hover:none){body:before{display:none}.podium-card:hover{transform:none}.row:hover{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}#motion-canvas{display:none!important}body:before{display:none!important}
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;filter:none!important}
+ .row{opacity:1!important;transform:none!important}
+}
+
+
+
+/* HYPER MOTION PASS — smoother micro-interactions, safe performance defaults */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.2,.9,.25,1.25)}
+body{background-attachment:fixed}
+#motion-canvas{contain:strict;transform:translateZ(0)}
+.header{will-change:backdrop-filter}
+.hero-meta,.table-wrap,.podium-card,.player-dialog{box-shadow:0 20px 70px rgba(0,0,0,.18)}
+.podium-card{isolation:isolate;overflow:hidden}
+.podium-card:before{transition:transform .9s var(--ease-out),opacity .6s ease;will-change:transform}
+.podium-card:hover:before{transform:translate3d(-18px,14px,0) scale(1.3);opacity:.32}
+.podium-avatar{transition:transform .5s var(--ease-spring),box-shadow .4s,border-color .4s}
+.podium-card:hover .podium-avatar{transform:translate3d(0,-3px,0) rotate(-4deg) scale(1.06)}
+.podium-score{font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(var(--accent-rgb),.1)}
+.row{isolation:isolate}
+.row:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--accent);transform:scaleY(0);transform-origin:bottom;transition:transform .35s var(--ease-out);opacity:.9;pointer-events:none}
+.row:hover:before,.row:focus-visible:before{transform:scaleY(1)}
+.row .rank-badge{transition:transform .35s var(--ease-spring),box-shadow .3s,border-color .3s}
+.row:active .avatar{transform:scale(.94)}
+.p-name{transition:letter-spacing .3s,color .3s}
+.row:hover .p-name{letter-spacing:0}
+.review-badge{animation:reviewPulse 2.8s ease-in-out infinite;box-shadow:0 0 0 0 rgba(255,80,80,.12);}
+@keyframes softHalo{0%,100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}50%{box-shadow:0 0 0 7px rgba(var(--accent-rgb),.04)}}
+.search input{transition:border-color .28s,box-shadow .35s,background .3s,transform .35s var(--ease-out)}
+.filters button{position:relative;overflow:hidden}
+.filters button:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.14),transparent);transform:translateX(-130%);transition:transform .65s var(--ease-out);pointer-events:none}
+.filters button:hover:after{transform:translateX(130%)}
+.swatch{transform:translateZ(0)}
+.player-dialog{max-height:min(86vh,820px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.4) transparent}
+.player-dialog[open]{animation:dialogIn .42s var(--ease-out)}
+.dialog-avatar{animation:avatarEnter .6s var(--ease-spring) both}
+@keyframes avatarEnter{0%{opacity:0;transform:translateY(12px) scale(.8) rotate(-9deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+.review-panel{margin:0 0 17px;padding:14px;border-radius:16px;border:1px solid rgba(255,91,103,.25);background:linear-gradient(145deg,rgba(255,72,91,.085),rgba(255,255,255,.018));animation:reviewPanelIn .45s var(--ease-out) both}
+.review-panel[hidden]{display:none}
+@keyframes reviewPanelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.review-panel-head{display:flex;align-items:center;gap:10px;color:#ffb3b8;font-size:12px}
+.review-panel-head strong,.review-panel-head small{display:block}.review-panel-head small{margin-top:4px;color:#9d9298;font-size:10px;font-weight:500}
+.review-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#ff5b67;box-shadow:0 0 0 5px rgba(255,91,103,.1);animation:reviewDot 2s ease-in-out infinite}
+@keyframes reviewDot{50%{box-shadow:0 0 0 9px rgba(255,91,103,0)}}
+.review-disclaimer{font-size:10px;line-height:1.6;color:#a49aa0;margin:12px 0}
+.report-list{list-style:none;display:grid;gap:7px}
+.report-list li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 9px;border:1px solid rgba(255,255,255,.055);border-radius:11px;background:rgba(0,0,0,.14);animation:reportIn .38s var(--ease-out) both}
+.report-list li:nth-child(2){animation-delay:25ms}.report-list li:nth-child(3){animation-delay:50ms}.report-list li:nth-child(4){animation-delay:75ms}.report-list li:nth-child(5){animation-delay:100ms}.report-list li:nth-child(6){animation-delay:125ms}.report-list li:nth-child(7){animation-delay:150ms}.report-list li:nth-child(8){animation-delay:175ms}
+@keyframes reportIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+.report-list li>span{font:10px 'Geist Mono',monospace;color:#756b73}
+.report-list li strong{display:block;font-size:10px;color:#e5dce0;line-height:1.4}
+.report-list li small{display:block;margin-top:3px;font-size:9px;line-height:1.4;color:#92858c}
+.report-list li>b{font:800 7px 'Geist Mono',monospace;letter-spacing:.04em;color:#ff9da5;border:1px solid rgba(255,91,103,.2);border-radius:5px;padding:4px 5px;white-space:nowrap}
+.review-footer{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font:800 8px 'Geist Mono',monospace;letter-spacing:.08em;color:#ff9da5}.review-footer span+span{color:#938890;letter-spacing:0;font-weight:500}
+@media(max-width:440px){.report-list li{grid-template-columns:18px minmax(0,1fr);gap:7px}.report-list li>b{grid-column:2;justify-self:start}.review-footer{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.review-indicator{animation:none}.review-panel,.report-list li,.dialog-avatar{animation:none!important}}
+@media(hover:none){.podium-card:hover:before{transform:none}.filters button:hover:after{display:none}}
+
+</style>
+</head>
+<body>
+<canvas id="motion-canvas" aria-hidden="true"></canvas>
+<div class="aurora"></div>
+<div class="header">
+<div class="container">
+<div class="header-inner">
+<div class="top-bar"><div class="pill"><span class="dot"></span> LIVE • REAL PLAYERS • OCT 2026</div><div class="pill">#1 DEMON: GRIEF • VERIFIED BY DOGGIE</div></div>
+<h1><span class="line"><span>Top 200 Best Players</span></span><span class="line"><span class="gradient">By Skill — All Time</span></span></h1>
+<p class="subtitle">A community-made skill ranking concept with player profiles, motion effects, and moderation status labels.</p>
+<div class="controls">
+<div class="search"><input id="search" type="text" placeholder="Search 200 real legends..." aria-label="Search players" autocomplete="off"><span class="search-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span></div>
+<div class="filters" role="group" aria-label="Filter ranking"><button class="active" data-f="all" aria-pressed="true">All 200</button><button data-f="top10" aria-pressed="false">Top 10</button><button data-f="top25" aria-pressed="false">Top 25</button><button data-f="top100" aria-pressed="false">Top 100</button><button data-f="favorites" aria-pressed="false" title="Show saved players">★ Saved</button></div>
+</div>
+<div class="power-tools" aria-label="Ranking tools">
+  <label class="sort-control">SORT BY <select id="sort-select" aria-label="Sort players"><option value="rank">Original rank</option><option value="points-desc">Points: high to low</option><option value="points-asc">Points: low to high</option><option value="name">Player name A–Z</option></select></label>
+  <div class="accent-control" role="group" aria-label="Accent color"><span>ACCENT</span><button class="swatch selected" data-accent="violet" aria-label="Violet accent" title="Violet"></button><button class="swatch" data-accent="cyan" aria-label="Cyan accent" title="Cyan"></button><button class="swatch" data-accent="green" aria-label="Green accent" title="Green"></button><button class="swatch" data-accent="rose" aria-label="Rose accent" title="Rose"></button></div>
+  <button class="tool-button" id="export-favorites" type="button">Export saved ★</button>
+</div>
+<div class="hero-meta" aria-label="Ranking summary">
+  <div class="meta-stat"><span class="meta-label">PLAYERS TRACKED</span><strong id="player-count">200</strong><span class="meta-note">All-time list</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-stat"><span class="meta-label">CURRENT #1</span><strong id="leader-name">Zoink</strong><span class="meta-note">Highest listed score</span></div>
+  <div class="meta-divider"></div>
+  <div class="meta-stat"><span class="meta-label">RANKING MODE</span><strong>ALL-TIME</strong><span class="meta-note">Community leaderboard</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="container">
+<section class="podium-section" aria-label="Top three players">
+  <div class="section-heading"><div><span class="eyebrow">THE ELITE</span><h2>Top performers<span class="heading-dot">.</span></h2></div><span class="section-caption">TOP 3 · SPOTLIGHT</span></div>
+  <div class="podium" id="podium"></div>
+</section>
+<div class="list-toolbar"><div><span class="eyebrow">LEADERBOARD</span><div class="list-title">Player rankings</div></div><div class="results-count" id="results-count" aria-live="polite">Showing 200 players</div></div>
+<div class="table-wrap"><div class="table-inner"><div class="table-head"><div>Rank</div><div>Player</div><div>Points</div></div><div id="body"></div></div></div>
+<div class="footer">Community ranking concept • Review labels are not verdicts • Verify records independently</div>
+</div>
+<dialog id="player-dialog" class="player-dialog" aria-labelledby="dialog-player-name">
+  <button class="dialog-close" id="dialog-close" aria-label="Close player details">×</button>
+  <div class="dialog-kicker">PLAYER PROFILE</div>
+  <div class="dialog-avatar" id="dialog-avatar">Z</div>
+  <h2 id="dialog-player-name">Player</h2>
+  <div class="dialog-clan" id="dialog-clan">Free Agent</div>
+  <div class="dialog-stats"><div><span>RANK</span><strong id="dialog-rank">#1</strong></div><div><span>POINTS</span><strong id="dialog-points">0</strong></div><div><span>STATUS</span><strong id="dialog-status">Listed</strong></div></div>
+  <section id="review-panel" class="review-panel" hidden aria-live="polite">
+    <div class="review-panel-head"><span class="review-indicator"></span><div><strong>Community reports · Under review</strong><small>Unverified reports — not findings of fact</small></div></div>
+    <p class="review-disclaimer">The following are allegations submitted for moderation. None is confirmed here; a review status is not proof of cheating.</p>
+    <ul class="report-list">
+      <li><span>01</span><div><strong>Possible speed modification</strong><small>Community report · pending evidence</small></div><b>UNVERIFIED</b></li>
+      <li><span>02</span><div><strong>Possible noclip / collision bypass</strong><small>Reported concern · needs level and attempt data</small></div><b>UNVERIFIED</b></li>
+      <li><span>03</span><div><strong>Possible bot-assisted inputs</strong><small>Reported concern · no conclusion reached</small></div><b>UNVERIFIED</b></li>
+      <li><span>04</span><div><strong>Possible macro-assisted gameplay</strong><small>Community report · pending review</small></div><b>UNVERIFIED</b></li>
+      <li><span>05</span><div><strong>Replay / input consistency questioned</strong><small>Needs replay verification and context</small></div><b>UNVERIFIED</b></li>
+      <li><span>06</span><div><strong>Suspiciously consistent timing alleged</strong><small>Community suspicion · not independently verified</small></div><b>UNVERIFIED</b></li>
+      <li><span>07</span><div><strong>Possible external tool usage</strong><small>Reported claim · evidence not established</small></div><b>UNVERIFIED</b></li>
+      <li><span>08</span><div><strong>Legitimacy of submitted run questioned</strong><small>Awaiting moderator review</small></div><b>UNVERIFIED</b></li>
+    </ul>
+    <div class="review-footer"><span>● REVIEW OPEN</span><span>No verdict issued</span></div>
+  </section>
+  <div class="dialog-actions"><button id="favorite-toggle" type="button">☆ Save player</button><button id="copy-player" type="button">Copy profile</button></div>
+  <p class="dialog-hint">Click a player in the leaderboard to open their profile.</p>
+</dialog>
+<button id="back-top" class="back-top" type="button" aria-label="Back to top" title="Back to top">↑</button>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+const data = [
+{rank:1,name:"Zoink",clan:"67",pts:"7,124.00"},
+{rank:2,name:"wPopoff",clan:"WBT",pts:"5,167.67"},
+{rank:3,name:"zLevii",clan:"MEALY",pts:"3,932.00"},
+{rank:4,name:"Trick",clan:"TCD",pts:"3,694.49"},
+{rank:5,name:"Netermind",clan:"SARK",pts:"3,568.39"},
+{rank:6,name:"Sharkified",clan:"GTS",pts:"2,490.42"},
+{rank:7,name:"kloone",clan:"OG B",pts:"2,333.20"},
+{rank:8,name:"Thnnder",clan:"THNDR",pts:"2,326.40"},
+{rank:9,name:"eastshark",clan:"",pts:"2,294.96"},
+{rank:10,name:"Slaughter",clan:"",pts:"2,108.80"},
+{rank:11,name:"pizi",clan:"UCH",pts:"2,074.03"},
+{rank:12,name:"rediio",clan:"",pts:"2,014.36"},
+{rank:13,name:"Cookie",clan:"BHO",pts:"1,901.16"},
+{rank:14,name:"xmercurylamp",clan:"",pts:"1,872.83"},
+{rank:15,name:"Taiago",clan:"WBT",pts:"1,799.09"},
+{rank:16,name:"weyolll3",clan:"HOLA",pts:"1,796.39"},
+{rank:17,name:"LAMINGTON",clan:"MEALY",pts:"1,724.36"},
+{rank:18,name:"Laysah",clan:"OG B",pts:"1,689.58"},
+{rank:19,name:"Whizkid05",clan:"IQB7",pts:"1,645.02"},
+{rank:20,name:"dovv1n",clan:"UFA",pts:"1,637.43"},
+{rank:21,name:"Doggie",clan:"",pts:"1,590.00"},
+{rank:22,name:"Baeru",clan:"",pts:"1,520.11"},
+{rank:23,name:"Polterghast",clan:"",pts:"1,485.33"},
+{rank:24,name:"Diamond",clan:"",pts:"1,420.50"},
+{rank:25,name:"IspyHui",clan:"THNDR",pts:"1,410.25",review:true},
+{rank:26,name:"Amalgam",clan:"",pts:"1,395.00"},
+{rank:27,name:"Tide",clan:"",pts:"1,360.00"},
+{rank:28,name:"Technical",clan:"",pts:"1,340.22"},
+{rank:29,name:"Sunix",clan:"",pts:"1,310.40"},
+{rank:30,name:"nSwish",clan:"",pts:"1,285.10"},
+{rank:31,name:"SpirteX",clan:"",pts:"1,260.00"},
+{rank:32,name:"Mickey",clan:"",pts:"1,240.00"},
+{rank:33,name:"Gabs",clan:"",pts:"1,220.00"},
+{rank:34,name:"Dorami",clan:"",pts:"1,200.00"},
+{rank:35,name:"Varium",clan:"",pts:"1,185.00"},
+{rank:36,name:"SpaceUK",clan:"",pts:"1,170.00"},
+{rank:37,name:"Luqualizer",clan:"",pts:"1,125.00"},
+{rank:38,name:"BoldStep",clan:"",pts:"1,110.00"},
+{rank:39,name:"BlassCFB",clan:"",pts:"1,095.00"},
+{rank:40,name:"Woogi1411",clan:"",pts:"1,080.00"},
+{rank:41,name:"Riot",clan:"",pts:"1,065.00"},
+{rank:42,name:"Cyclic",clan:"",pts:"1,050.00"},
+{rank:43,name:"Surv",clan:"",pts:"1,035.00"},
+{rank:44,name:"Trusta",clan:"",pts:"1,020.00"},
+{rank:45,name:"Mulpan",clan:"",pts:"960.00"},
+{rank:46,name:"GuitarHeroStyles",clan:"",pts:"945.00"},
+{rank:47,name:"Nexus",clan:"",pts:"930.00"},
+{rank:48,name:"Mefewe",clan:"",pts:"900.00"},
+{rank:49,name:"SrGuillester",clan:"",pts:"885.00"},
+{rank:50,name:"ZenthicAlpha",clan:"",pts:"870.00"},
+{rank:51,name:"DiamondSplash",clan:"",pts:"860.00"},
+{rank:52,name:"ToshDeluxe",clan:"",pts:"845.00"},
+{rank:53,name:"Stardust",clan:"",pts:"830.00"},
+{rank:54,name:"Krazyman50",clan:"",pts:"810.00"},
+{rank:55,name:"Combined",clan:"",pts:"795.00"},
+{rank:56,name:"Michigun",clan:"",pts:"780.00"},
+{rank:57,name:"Shaggy23",clan:"",pts:"760.00"},
+{rank:58,name:"Noobas",clan:"",pts:"740.00"},
+{rank:59,name:"Noctafly",clan:"",pts:"720.00"},
+{rank:60,name:"EVW",clan:"",pts:"700.00"},
+{rank:61,name:"Gormuck",clan:"",pts:"680.00"},
+{rank:62,name:"Xoroz",clan:"",pts:"660.00"},
+{rank:63,name:"Cool",clan:"",pts:"640.00"},
+{rank:64,name:"R0yale",clan:"",pts:"620.00"},
+{rank:65,name:"Steekmen",clan:"",pts:"600.00"},
+{rank:66,name:"linooo",clan:"",pts:"580.00"},
+{rank:67,name:"volplay",clan:"",pts:"560.00"},
+{rank:68,name:"MrSpaghetti",clan:"",pts:"540.00"},
+{rank:69,name:"Smiffy777",clan:"",pts:"520.00"},
+{rank:70,name:"BrianTheBurger",clan:"",pts:"505.00"},
+{rank:71,name:"Koreaq",clan:"",pts:"490.00"},
+{rank:72,name:"Dustik",clan:"",pts:"475.00"},
+{rank:73,name:"Aeden",clan:"",pts:"460.00"},
+{rank:74,name:"Kapinapi",clan:"",pts:"445.00"},
+{rank:75,name:"Exen",clan:"",pts:"430.00"},
+{rank:76,name:"Teni",clan:"",pts:"415.00"},
+{rank:77,name:"Kei",clan:"",pts:"400.00"},
+{rank:78,name:"Crobat",clan:"",pts:"385.00"},
+{rank:79,name:"NnK",clan:"",pts:"370.00"},
+{rank:80,name:"Zodiac",clan:"",pts:"355.00"},
+{rank:81,name:"Knobbelboy",clan:"",pts:"342.00"},
+{rank:82,name:"LordVadercraft",clan:"",pts:"335.00"},
+{rank:83,name:"Kaotik",clan:"",pts:"328.00"},
+{rank:84,name:"CoolDash",clan:"",pts:"322.00"},
+{rank:85,name:"itsJerry",clan:"",pts:"315.00"},
+{rank:86,name:"xander556",clan:"",pts:"308.00"},
+{rank:87,name:"UFWM",clan:"",pts:"301.00"},
+{rank:88,name:"Gwob",clan:"",pts:"294.00"},
+{rank:89,name:"dynamicast",clan:"",pts:"287.00"},
+{rank:90,name:"Sukre",clan:"",pts:"280.00"},
+{rank:91,name:"ShiroX",clan:"",pts:"273.00"},
+{rank:92,name:"CraigOliver",clan:"",pts:"266.00"},
+{rank:93,name:"AlexPain24",clan:"",pts:"259.00"},
+{rank:94,name:"Sandstorm",clan:"",pts:"252.00"},
+{rank:95,name:"weoweoteo",clan:"",pts:"245.00"},
+{rank:96,name:"Metalface221",clan:"",pts:"238.00"},
+{rank:97,name:"th98",clan:"",pts:"231.00"},
+{rank:98,name:"WaterFlame",clan:"",pts:"224.00"},
+{rank:99,name:"EricVanWilderman",clan:"",pts:"217.00"},
+{rank:100,name:"Antares",clan:"",pts:"210.00"},
+{rank:101,name:"ZephiroX",clan:"",pts:"203.00"},
+{rank:102,name:"Dual Demisa",clan:"",pts:"196.00"},
+{rank:103,name:"ViPriN",clan:"",pts:"189.00"},
+{rank:104,name:"Wulzy",clan:"",pts:"182.00"},
+{rank:105,name:"Serponge",clan:"",pts:"175.00"},
+{rank:106,name:"FunnyGame",clan:"",pts:"168.00"},
+{rank:107,name:"TriAxis",clan:"",pts:"161.00"},
+{rank:108,name:"Xaro",clan:"",pts:"154.00"},
+{rank:109,name:"Darnoc",clan:"",pts:"147.00"},
+{rank:110,name:"True03G",clan:"",pts:"140.00"},
+{rank:111,name:"SaRy",clan:"",pts:"133.00"},
+{rank:112,name:"Giron",clan:"",pts:"126.00"},
+{rank:113,name:"Glittershroom",clan:"",pts:"119.00"},
+{rank:114,name:"Rek3dge",clan:"",pts:"112.00"},
+{rank:115,name:"Minesap",clan:"",pts:"105.00"},
+{rank:116,name:"itsAlex9",clan:"",pts:"98.00"},
+{rank:117,name:"Gboy",clan:"",pts:"91.00"},
+{rank:118,name:"Jeyzero",clan:"",pts:"84.00"},
+{rank:119,name:"Dual_Alchemist",clan:"",pts:"77.00"},
+{rank:120,name:"Memodarkness",clan:"",pts:"70.00"},
+{rank:121,name:"YourLocalGoat",clan:"",pts:"63.00"},
+{rank:122,name:"AeonAir",clan:"",pts:"56.00"},
+{rank:123,name:"Partition",clan:"",pts:"52.00"},
+{rank:124,name:"Bycraftxx",clan:"",pts:"48.00"},
+{rank:125,name:"Juniper",clan:"",pts:"44.00"},
+{rank:126,name:"BrandonMan",clan:"",pts:"40.00"},
+{rank:127,name:"Maxis9",clan:"",pts:"36.00"},
+{rank:128,name:"LandStalker",clan:"",pts:"32.00"},
+{rank:129,name:"SoulsTRK",clan:"",pts:"28.00"},
+{rank:130,name:"PoCle",clan:"",pts:"25.00"},
+{rank:131,name:"Mizukii",clan:"",pts:"22.00"},
+{rank:132,name:"Laniakea",clan:"",pts:"19.00"},
+{rank:133,name:"Turtle",clan:"",pts:"16.00"},
+{rank:134,name:"Hinds",clan:"",pts:"14.50"},
+{rank:135,name:"Dorami",clan:"",pts:"13.00"},
+{rank:136,name:"Sea1997",clan:"",pts:"11.50"},
+{rank:137,name:"Mulpan",clan:"",pts:"10.00"},
+{rank:138,name:"Sunix",clan:"TDP",pts:"9.20"},
+{rank:139,name:"Luqualizer",clan:"",pts:"8.80"},
+{rank:140,name:"Quantum",clan:"",pts:"8.40"},
+{rank:141,name:"BlassCFB",clan:"",pts:"8.00"},
+{rank:142,name:"GuitarHeroStyles",clan:"",pts:"7.60"},
+{rank:143,name:"KrmaL",clan:"",pts:"7.20"},
+{rank:144,name:"ZenthicAlpha",clan:"",pts:"6.80"},
+{rank:145,name:"CraigOliver",clan:"",pts:"6.40"},
+{rank:146,name:"Riot",clan:"",pts:"6.00"},
+{rank:147,name:"Cyclic",clan:"",pts:"5.60"},
+{rank:148,name:"Trusta",clan:"",pts:"5.20"},
+{rank:149,name:"ToshDeluxe",clan:"",pts:"4.80"},
+{rank:150,name:"Technical",clan:"",pts:"4.40"},
+{rank:151,name:"nSwish",clan:"",pts:"4.00"},
+{rank:152,name:"Wolvez",clan:"",pts:"3.60"},
+{rank:153,name:"JakeN24",clan:"",pts:"3.20"},
+{rank:154,name:"Viprin",clan:"",pts:"2.80"},
+{rank:155,name:"Hinds",clan:"",pts:"2.40"},
+{rank:156,name:"WOOGI1411",clan:"",pts:"2.00"},
+{rank:157,name:"Cyclic",clan:"",pts:"1.80"},
+{rank:158,name:"KrmaL",clan:"",pts:"1.60"},
+{rank:159,name:"Partition",clan:"",pts:"1.40"},
+{rank:160,name:"Nexus",clan:"",pts:"1.20"},
+{rank:161,name:"Juniper",clan:"",pts:"1.00"},
+{rank:162,name:"AeonAir",clan:"",pts:"0.90"},
+{rank:163,name:"Wulzy",clan:"",pts:"0.80"},
+{rank:164,name:"Serponge",clan:"",pts:"0.70"},
+{rank:165,name:"FunnyGame",clan:"",pts:"0.60"},
+{rank:166,name:"TriAxis",clan:"",pts:"0.50"},
+{rank:167,name:"Xaro",clan:"",pts:"0.45"},
+{rank:168,name:"Darnoc",clan:"",pts:"0.40"},
+{rank:169,name:"True03G",clan:"",pts:"0.35"},
+{rank:170,name:"SaRy",clan:"",pts:"0.30"},
+{rank:171,name:"Giron",clan:"",pts:"0.25"},
+{rank:172,name:"Glittershroom",clan:"",pts:"0.20"},
+{rank:173,name:"Rek3dge",clan:"",pts:"0.18"},
+{rank:174,name:"Minesap",clan:"",pts:"0.16"},
+{rank:175,name:"itsAlex9",clan:"",pts:"0.14"},
+{rank:176,name:"Gboy",clan:"",pts:"0.12"},
+{rank:177,name:"Jeyzero",clan:"",pts:"0.10"},
+{rank:178,name:"Dual_Alchemist",clan:"",pts:"0.09"},
+{rank:179,name:"Memodarkness",clan:"",pts:"0.08"},
+{rank:180,name:"YourLocalGoat",clan:"",pts:"0.07"},
+{rank:181,name:"Bycraftxx",clan:"",pts:"0.06"},
+{rank:182,name:"Juniper",clan:"",pts:"0.05"},
+{rank:183,name:"BrandonMan",clan:"",pts:"0.04"},
+{rank:184,name:"Maxis9",clan:"",pts:"0.03"},
+{rank:185,name:"LandStalker",clan:"",pts:"0.02"},
+{rank:186,name:"SoulsTRK",clan:"",pts:"0.02"},
+{rank:187,name:"PoCle",clan:"",pts:"0.02"},
+{rank:188,name:"Mizukii",clan:"",pts:"0.02"},
+{rank:189,name:"Laniakea",clan:"",pts:"0.01"},
+{rank:190,name:"Turtle",clan:"",pts:"0.01"},
+{rank:191,name:"Hinds",clan:"",pts:"0.01"},
+{rank:192,name:"Dorami",clan:"",pts:"0.01"},
+{rank:193,name:"Sea1997",clan:"",pts:"0.01"},
+{rank:194,name:"Mulpan",clan:"",pts:"0.01"},
+{rank:195,name:"Sunix",clan:"",pts:"0.01"},
+{rank:196,name:"Luqualizer",clan:"",pts:"0.01"},
+{rank:197,name:"Quantum",clan:"",pts:"0.01"},
+{rank:198,name:"BlassCFB",clan:"",pts:"0.01"},
+{rank:199,name:"GuitarHeroStyles",clan:"",pts:"0.01"},
+{rank:200,name:"KrmaL",clan:"",pts:"0.01"}
+];
+function renderPodium(){
+  const podium=document.getElementById('podium');
+  const classes=['first','second','third'];
+  const medals=['✦','✧','✧'];
+  podium.innerHTML=data.slice(0,3).map((p,i)=>{
+    const numeric=Number(String(p.pts).replace(/,/g,''))||0;
+    const max=Number(String(data[0].pts).replace(/,/g,''))||1;
+    const width=Math.max(3,(numeric/max)*100);
+    return `<article class="podium-card ${classes[i]}" style="animation-delay:${i*.09}s;--bar:${width}%">
+      <div class="podium-top"><span class="podium-place">RANK / 0${i+1}</span><span class="podium-medal">${medals[i]}</span></div>
+      <div class="podium-player"><div class="podium-avatar">${p.name[0].toUpperCase()}</div><div style="min-width:0"><div class="podium-name">${p.name}</div><div class="podium-clan">${p.clan?`[${p.clan}]`:'Free Agent'}</div></div></div>
+      <div class="podium-score-row"><span class="podium-score">${p.pts}</span><span class="podium-unit">PTS</span></div>
+      <div class="podium-bar"><span></span></div>
+    </article>`;
+  }).join('');
+}
+
+const bodyEl=document.getElementById('body');
+const searchEl=document.getElementById('search');
+const filterButtons=[...document.querySelectorAll('.filters button')];
+const sortSelect=document.getElementById('sort-select');
+const favoritesKey='gd-ranking-favorites-v1';
+const accentKey='gd-ranking-accent-v1';
+let favorites=new Set();
+try{favorites=new Set(JSON.parse(localStorage.getItem(favoritesKey)||'[]'));}catch(e){}
+let activeFilter='all';
+let selectedPlayer=null;
+let toastTimer=null;
+const dialog=document.getElementById('player-dialog');
+const toastEl=document.getElementById('toast');
+const toNumber=p=>Number(String(p.pts).replace(/,/g,''))||0;
+function showToast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2100);}
+function saveFavorites(){try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]));}catch(e){showToast('Favorites only saved for this session.');}}
+function getVisiblePlayers(){
+  const q=searchEl.value.trim().toLowerCase();
+  let list=data;
+  if(activeFilter==='top10') list=list.slice(0,10);
+  else if(activeFilter==='top25') list=list.slice(0,25);
+  else if(activeFilter==='top100') list=list.slice(0,100);
+  else if(activeFilter==='favorites') list=list.filter(p=>favorites.has(p.name));
+  if(q) list=list.filter(p=>p.name.toLowerCase().includes(q)||p.clan.toLowerCase().includes(q));
+  list=[...list];
+  if(sortSelect.value==='points-desc') list.sort((a,b)=>toNumber(b)-toNumber(a));
+  else if(sortSelect.value==='points-asc') list.sort((a,b)=>toNumber(a)-toNumber(b));
+  else if(sortSelect.value==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else list.sort((a,b)=>a.rank-b.rank);
+  return list;
+}
+function render(list){
+  bodyEl.innerHTML='';
+  document.getElementById('results-count').textContent=`Showing ${list.length} player${list.length===1?'':'s'}${activeFilter==='favorites'?' · saved':''}`;
+  if(!list.length){bodyEl.innerHTML=`<div class="empty-state"><strong>${activeFilter==='favorites'?'No saved players yet':'No players found'}</strong>${activeFilter==='favorites'?'Open any player profile and save them with the star.':'Try another name, clan, or filter.'}</div>`;return;}
+  const fragment=document.createDocumentFragment();
+  list.forEach((p,i)=>{
+    const div=document.createElement('div');
+    div.className=`row rank-${p.rank} ${p.rank===1?'top-1':p.rank===2?'top-2':p.rank===3?'top-3':''}`;
+    div.style.setProperty('--i',i);div.style.animationDelay=`${Math.min(i*.0035,.35)}s`;
+    div.tabIndex=0;div.setAttribute('role','button');div.setAttribute('aria-label',`Open ${p.name} profile, rank ${p.rank}`);
+    const reviewTag=p.review?`<span class="review-badge">Under Review · Unverified Reports</span>`:'';
+    const star=favorites.has(p.name)?'<span class="favorite-star" aria-label="Saved">★</span>':'';
+    div.innerHTML=`<div><div class="rank-badge">#${p.rank}</div></div><div class="player"><div class="avatar" aria-hidden="true">${p.name[0].toUpperCase()}</div><div><div class="p-name-wrap"><div class="p-name">${p.name}${star}</div>${reviewTag}</div><div class="p-clan">${p.clan?`[${p.clan}]`:'Free Agent'}</div></div></div><div class="points"><div class="points-val">${p.pts}</div><div class="points-label">PTS</div></div>`;
+    div.addEventListener('click',()=>openProfile(p));
+    div.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfile(p);}});
+    fragment.appendChild(div);
+  });
+  bodyEl.appendChild(fragment);
+}
+function updateView(){render(getVisiblePlayers());}
+function openProfile(p){
+  selectedPlayer=p;
+  document.getElementById('dialog-avatar').textContent=p.name[0].toUpperCase();
+  document.getElementById('dialog-player-name').textContent=p.name;
+  document.getElementById('dialog-clan').textContent=p.clan?`[${p.clan}]`:'Free Agent';
+  document.getElementById('dialog-rank').textContent=`#${p.rank}`;
+  document.getElementById('dialog-points').textContent=p.pts;
+  document.getElementById('dialog-status').textContent=p.review?'Under review':'Listed';
+  const reviewPanel=document.getElementById('review-panel');
+  if(reviewPanel) reviewPanel.hidden=!(p.name==='IspyHui' && p.review===true);
+  updateFavoriteButton();
+  if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+}
+function updateFavoriteButton(){const b=document.getElementById('favorite-toggle');if(!selectedPlayer)return;const saved=favorites.has(selectedPlayer.name);b.textContent=saved?'★ Saved — remove':'☆ Save player';}
+document.getElementById('favorite-toggle').addEventListener('click',()=>{if(!selectedPlayer)return;if(favorites.has(selectedPlayer.name))favorites.delete(selectedPlayer.name);else favorites.add(selectedPlayer.name);saveFavorites();updateFavoriteButton();updateView();if(activeFilter==='favorites'&&!favorites.has(selectedPlayer.name))showToast('Removed from saved players');else showToast(favorites.has(selectedPlayer.name)?'Player saved ★':'Player removed');});
+document.getElementById('dialog-close').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+document.getElementById('copy-player').addEventListener('click',async()=>{if(!selectedPlayer)return;const p=selectedPlayer;const text=`#${p.rank} ${p.name} — ${p.pts} points${p.clan?` [${p.clan}]`:''}`;try{await navigator.clipboard.writeText(text);showToast('Player profile copied');}catch(e){const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();showToast(ok?'Player profile copied':'Could not copy automatically');}});
+searchEl.addEventListener('input',updateView);
+sortSelect.addEventListener('change',updateView);
+filterButtons.forEach(button=>button.addEventListener('click',()=>{activeFilter=button.dataset.f;filterButtons.forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});updateView();}));
+document.querySelectorAll('.swatch').forEach(button=>button.addEventListener('click',()=>{const themes={violet:['169,149,255','#a995ff'],cyan:['99,221,255','#63ddff'],green:['110,231,164','#6ee7a4'],rose:['255,131,173','#ff83ad']};const chosen=button.dataset.accent;const values=themes[chosen];document.documentElement.style.setProperty('--accent-rgb',values[0]);document.documentElement.style.setProperty('--accent',values[1]);document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b===button));try{localStorage.setItem(accentKey,chosen);}catch(e){};}));
+try{const savedAccent=localStorage.getItem(accentKey);const savedButton=document.querySelector(`.swatch[data-accent="${savedAccent}"]`);if(savedButton)savedButton.click();}catch(e){}
+document.getElementById('export-favorites').addEventListener('click',()=>{const saved=data.filter(p=>favorites.has(p.name));if(!saved.length){showToast('Save at least one player first');return;}const csv=['Rank,Player,Clan,Points',...saved.map(p=>[p.rank,`"${p.name.replace(/"/g,'""')}"`,`"${p.clan.replace(/"/g,'""')}"`,p.pts].join(','))].join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='gd-saved-players.csv';a.click();URL.revokeObjectURL(url);showToast(`Exported ${saved.length} saved player${saved.length===1?'':'s'}`);});
+const backTop=document.getElementById('back-top');window.addEventListener('scroll',()=>backTop.classList.toggle('visible',window.scrollY>400),{passive:true});backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!dialog.open){e.preventDefault();searchEl.focus();}if(e.key==='Escape'&&dialog.open)dialog.close();});
+
+// Ambient particle field: capped DPR, pause when tab is hidden, no external libraries.
+(()=>{
+ const canvas=document.getElementById('motion-canvas'); if(!canvas) return;
+ const ctx=canvas.getContext('2d',{alpha:true}); if(!ctx) return;
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce)return;
+ let w=0,h=0,dpr=1,raf=0,particles=[];
+ const count=()=>Math.min(42,Math.max(18,Math.floor((w*h)/42000)));
+ function resize(){w=window.innerWidth;h=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:count()},()=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*1.3,vx:(Math.random()-.5)*.12,vy:-.08-Math.random()*.14,a:.12+Math.random()*.3,phase:Math.random()*6.28}));}
+ function draw(t){if(document.hidden){raf=0;return;}ctx.clearRect(0,0,w,h);const rgb=getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim()||'169,149,255';for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.phase+=.006;if(p.y<-5){p.y=h+5;p.x=Math.random()*w;}if(p.x<-5)p.x=w+5;if(p.x>w+5)p.x=-5;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${rgb},${p.a*(.72+.28*Math.sin(p.phase))})`;ctx.fill();}raf=requestAnimationFrame(draw);}
+ resize();window.addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf)raf=requestAnimationFrame(draw);});raf=requestAnimationFrame(draw);
+})();
+// Cursor-following ambient light is updated only once per animation frame.
+(()=>{let queued=false,x=innerWidth*.5,y=innerHeight*.3;addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;if(queued)return;queued=true;requestAnimationFrame(()=>{document.documentElement.style.setProperty('--mx',x+'px');document.documentElement.style.setProperty('--my',y+'px');queued=false;});},{passive:true});})();
+
+renderPodium();
+updateView();
+</script>
+</body>
+</html>
